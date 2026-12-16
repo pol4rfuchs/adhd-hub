@@ -700,7 +700,11 @@ export async function captureStep(event) {
     button.disabled = true;
     $("capture-error").textContent = "";
     try {
-      if (asThread) {
+      if (asThread && $("capture-auto").checked) {
+        const result = await api("/support/capture", {method:"POST", body:JSON.stringify({text:summary, auto_assign:true})});
+        setMsg("Task saved to " + projectTitleForSlug(result.project));
+        $("capture-auto").checked = false;
+      } else if (asThread) {
         await api("/threads", { method: "POST", body: JSON.stringify({
           summary, project_slug: "unclassified", source_tool: "web",
         }) });
@@ -799,6 +803,7 @@ function wireFocusMenu() {
   }
 
 export function renderFocus() {
+    document.dispatchEvent(new Event("hub-choice"));
     const card = $("next-card");
     const thread = state.chosenThread;
     const menu = $("focus-menu");

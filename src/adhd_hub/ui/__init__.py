@@ -35,6 +35,7 @@ UI_JS_MODULES = {
     "help.js",
     "load.js",
     "boot.js",
+    "support.js",
     "pwa-update.js",
     "backlog-core.js",
     "backlog.js",

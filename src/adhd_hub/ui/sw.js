@@ -2,7 +2,7 @@
 /* Bump CACHE when PRECACHE entries or SW behaviour change (avoid colliding open PRs). */
 /* v62: network-first covers .mjs so upgrades cannot mix new .js with stale modules under
  * an older controlling worker; backlog-core ships as .js for the same reason under v60. */
-const CACHE = "adhd-hub-shell-v64";
+const CACHE = "adhd-hub-shell-v65";
 const PRECACHE = [
   "/ui/",
   "/ui/app.css",
@@ -13,6 +13,7 @@ const PRECACHE = [
   "/ui/brand/figtree-latin.woff2",
   "/ui/brand/figtree-latin-ext.woff2",
   "/ui/js/boot.js",
+  "/ui/js/support.js",
   "/ui/js/state.js",
   "/ui/js/api.js",
   "/ui/js/auth.js",

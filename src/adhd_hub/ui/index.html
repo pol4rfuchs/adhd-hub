@@ -130,8 +130,48 @@
             </label>
             <p class="focus-mode-hint" id="focus-mode-hint">No timer, no rush.</p>
             <p id="focus-session" class="focus-session" role="status" hidden></p>
+            <p id="break-note" role="status" hidden></p>
           </div>
         </section>
+        <details class="support" id="support">
+          <summary>Plan a small step</summary>
+          <div class="support-row">
+            <label>Available energy <select id="capacity"><option value="">Any</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+            <label>Time budget <select id="budget"><option value="">Any</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
+          </div>
+          <p class="hint">Filters use saved estimates. Clear them to see unrated tasks.</p>
+          <div id="options"></div>
+          <label>Pause reminder during focus <select id="guard"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
+          <section id="plan" hidden>
+            <h3 id="plan-title"></h3>
+            <form id="plan-form">
+              <div class="support-row">
+                <label>Task energy <select name="energy"><option value="unknown">Unrated</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+                <label>Estimate (min) <input name="minutes" type="number" min="1" max="1440"></label>
+              </div>
+              <details><summary>Session handoff</summary>
+                <p class="hint">Only include information safe to share with connected agents.</p>
+                <label>Last completed <input name="completed" maxlength="1000"></label>
+                <div class="support-row"><label>Branch <input name="branch" maxlength="200"></label><label>Commit <input name="commit" maxlength="100"></label></div>
+                <label>Relevant files <input name="files" maxlength="1500"></label>
+                <label>Decisions <textarea name="decisions" maxlength="2000"></textarea></label>
+                <button type="button" id="handoff">Copy saved handoff</button>
+              </details>
+              <button>Save details</button>
+            </form>
+            <details><summary>Break down task</summary>
+              <p class="hint">AI sends this goal to your configured provider. Review suggestions before use.</p>
+              <button id="split">Suggest locally</button> <button id="split-ai">Use AI</button>
+              <p id="split-source"></p><ol id="step-list"></ol>
+            </details>
+            <details><summary>Still on track?</summary>
+              <form id="check-goal"><input required maxlength="500" aria-label="Current activity" placeholder="What are you doing now?"><button>Compare with goal</button></form>
+              <p id="drift-result" role="status"></p>
+              <button id="park" hidden>Save as a separate thought</button>
+            </details>
+          </section>
+          <p role="status" id="plan-status"></p>
+        </details>
         <section class="now-overview" aria-label="Overview">
           <p class="overview-line">
             <button type="button" class="overview-link" data-screen="work"><strong id="now-open-count">0</strong> <span id="now-open-label">open steps</span></button><span class="overview-sep" aria-hidden="true">·</span><button type="button" class="overview-link" data-screen="progress"><strong id="now-done-count">0</strong> finished this week</button><span class="overview-sep" aria-hidden="true">·</span><button type="button" class="overview-link" data-screen="work"><strong id="now-project-count">0</strong> <span id="now-project-label">projects</span></button>
@@ -332,6 +372,7 @@
             </div>
           </dl>
           <p id="insights-summary" class="insights-summary" hidden></p>
+          <details id="wins" class="support"><summary>Done today</summary><ul id="win-list"></ul><form id="win-form"><input aria-label="Unplanned win" maxlength="500" required placeholder="What else did you finish?" /><button>Add win</button></form></details>
           <div class="chart-wrap" id="chart-wrap" hidden>
             <div class="activity-chart-head">
               <h3>Day by day</h3>
@@ -1143,6 +1184,7 @@
       </header>
       <label>What do you want to remember? <textarea id="capture-summary" placeholder="An idea, a task, something to come back to…" maxlength="500" required></textarea></label>
       <label class="check-row"><input type="checkbox" id="capture-as-thread" checked /> Create an open task in Inbox</label>
+      <label class="check-row"><input type="checkbox" id="capture-auto" /> Match a new task to a local project when clear</label>
       <p class="hint" id="capture-project">Saved to your inbox. You can sort it out later.</p>
       <p id="capture-error" class="msg error" role="alert"></p>
       <div class="actions"><button type="submit" class="primary">Save thought</button><button type="button" class="ghost" id="btn-cancel-capture">Cancel</button></div>
@@ -1183,5 +1225,6 @@
   </dialog>
   <div id="celebration" class="celebration" role="status" hidden></div>
   <script type="module" src="/ui/js/boot.js"></script>
+  <script type="module" src="/ui/js/support.js"></script>
 </body>
 </html>

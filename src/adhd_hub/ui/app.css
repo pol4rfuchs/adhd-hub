@@ -2676,3 +2676,14 @@ dialog::backdrop { background: rgb(31 35 40 / .45); }
 @media (prefers-reduced-motion: reduce) {
   .backlog-view * { transition: none !important; animation: none !important; }
 }
+
+.support { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 1rem 1.25rem; margin-block: .8rem; overflow-wrap: anywhere; }
+.support summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+.support details, .support section { border-top: 1px solid var(--line-soft); margin-block: 1rem; padding-top: 1rem; }
+.support label { display: grid; gap: .3rem; margin-block: .7rem; font-size: .925rem; }
+.support-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .7rem; }
+.support :is(input,textarea,select) { width: 100%; min-width: 0; }
+.support button { margin-block: .3rem; white-space: normal; height: auto; }
+#options { max-height: 14rem; overflow: auto; }
+#options button { display: block; width: 100%; text-align: left; background: var(--accent-tint); color: var(--ink); }
+#break-note { color: var(--accent); }
