@@ -69,6 +69,7 @@ class Settings(BaseSettings):
     stale_days: int = 3
     digest_limit: int = 5
     overlap_limit: int = 5
+    overlap_vectors: Path | None = None
     remind_cooldown_days: int = 3
     digest_max_nudge: int = 2
 

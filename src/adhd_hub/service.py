@@ -3148,6 +3148,7 @@ class HubService:
             query,
             threads,
             limit=limit or self.settings.overlap_limit,
+            vector_path=self.settings.overlap_vectors,
         )
 
     def search_work(

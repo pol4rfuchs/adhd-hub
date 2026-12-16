@@ -51,3 +51,16 @@ def test_support(tmp_path):
             ).json()["project"]
             == "infra"
         )
+
+
+def test_optional_local_vectors(tmp_path):
+    from adhd_hub.models import ThreadUpsert
+    from adhd_hub.service import HubService
+
+    path = tmp_path / "demo.vec"
+    path.write_text("4 2\nkatze 1 0\nhund 0 1\ncat 1 0\ndog 0 1\n")
+    service = HubService(Settings(data_dir=tmp_path, auth_token="secret", overlap_vectors=path))
+    service.upsert_thread(ThreadUpsert(summary="Katze Hund", project_slug="pets"))
+    (hit,) = service.check_overlap("cat dog").hits
+    assert "vector_similarity=1.00" in hit.reason
+    assert hit.outcome != "same_outcome"

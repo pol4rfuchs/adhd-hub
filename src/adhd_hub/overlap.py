@@ -282,13 +282,17 @@ class OverlapScorer:
                 check_cancelled()
             self._threads.append(_prepare_thread(thread))
 
-    def check(self, query: str, *, limit: int = 5, min_score: float = 0.08) -> OverlapResult:
+    def check(self, query: str, *, limit: int = 5, min_score: float = 0.08, semantic: dict[str, float] | None = None) -> OverlapResult:
         tokens, lower, normalized = tokenize(query), query.lower(), normalize_goal(query)
         scored = []
         for thread in self._threads:
             if self._check_cancelled:
                 self._check_cancelled()
             score, reason = _score_thread(tokens, lower, thread)
+            if semantic and thread.thread.id in semantic:
+                similarity = semantic[thread.thread.id]
+                score += 0.22 * similarity
+                reason += f"; vector_similarity={similarity:.2f}"
             if score >= min_score:
                 scored.append((round(score, 4), thread, reason))
         scored.sort(key=lambda entry: (-entry[0], entry[1].thread.id))
@@ -315,5 +319,10 @@ def check_overlap(
     *,
     limit: int = 5,
     min_score: float = 0.08,
+    vector_path: Path | None = None,
 ) -> OverlapResult:
-    return OverlapScorer(threads).check(query, limit=limit, min_score=min_score)
+    from adhd_hub.semantic import semantic_scores
+
+    return OverlapScorer(threads).check(
+        query, limit=limit, min_score=min_score, semantic=semantic_scores(vector_path,query,threads)
+    )
