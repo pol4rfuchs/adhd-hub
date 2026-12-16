@@ -149,7 +149,7 @@
                 <label>Task energy <select name="energy"><option value="unknown">Unrated</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
                 <label>Estimate (min) <input name="minutes" type="number" min="1" max="1440"></label>
               </div>
-              <details><summary>Session handoff</summary>
+              <details id="handoff-section"><summary>Session handoff</summary>
                 <p class="hint">Only include information safe to share with connected agents.</p>
                 <label>Last completed <input name="completed" maxlength="1000"></label>
                 <div class="support-row"><label>Branch <input name="branch" maxlength="200"></label><label>Commit <input name="commit" maxlength="100"></label></div>
@@ -159,12 +159,12 @@
               </details>
               <button>Save details</button>
             </form>
-            <details><summary>Break down task</summary>
+            <details id="step-section"><summary>Break down task</summary>
               <p class="hint">AI sends this goal to your configured provider. Review suggestions before use.</p>
               <button id="split">Suggest locally</button> <button id="split-ai">Use AI</button>
               <p id="split-source"></p><ol id="step-list"></ol>
             </details>
-            <details><summary>Still on track?</summary>
+            <details id="drift-section"><summary>Still on track?</summary>
               <form id="check-goal"><input required maxlength="500" aria-label="Current activity" placeholder="What are you doing now?"><button>Compare with goal</button></form>
               <p id="drift-result" role="status"></p>
               <button id="park" hidden>Save as a separate thought</button>
@@ -623,6 +623,15 @@
                       <button type="button" class="theme-option" role="radio" aria-checked="true" data-return-density="deep" aria-label="Deep return view">Deep</button>
                     </div>
                   </div>
+                  <details id="support-preferences">
+                    <summary>Planning tools on this device</summary>
+                    <label class="check-row"><input type="checkbox" data-support-control="support" checked> Plan a small step</label>
+                    <label class="check-row"><input type="checkbox" data-support-control="match-section" checked> Project matching and Ctrl/⌘ K</label>
+                    <label class="check-row"><input type="checkbox" data-support-control="handoff-section" checked> Session handoff</label>
+                    <label class="check-row"><input type="checkbox" data-support-control="step-section" checked> Task breakdown</label>
+                    <label class="check-row"><input type="checkbox" data-support-control="drift-section" checked> Goal comparison</label>
+                    <label class="check-row"><input type="checkbox" data-support-control="wins" checked> Done today</label>
+                  </details>
                   <div class="setting">
                     <div class="setting-text"><label class="setting-label" for="rewards-enabled">Gentle rewards</label><p class="hint" id="rewards-hint">Ranks and milestones for finished steps. No streaks to lose.</p></div>
                     <span class="switch"><input type="checkbox" role="switch" id="rewards-enabled" aria-describedby="rewards-hint" /><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></span>
@@ -1184,7 +1193,7 @@
       </header>
       <label>What do you want to remember? <textarea id="capture-summary" placeholder="An idea, a task, something to come back to…" maxlength="500" required></textarea></label>
       <label class="check-row"><input type="checkbox" id="capture-as-thread" checked /> Create an open task in Inbox</label>
-      <label class="check-row"><input type="checkbox" id="capture-auto" /> Match a new task to a local project when clear</label>
+      <label class="check-row" id="match-section"><input type="checkbox" id="capture-auto" /> Match a new task to a local project when clear</label>
       <p class="hint" id="capture-project">Saved to your inbox. You can sort it out later.</p>
       <p id="capture-error" class="msg error" role="alert"></p>
       <div class="actions"><button type="submit" class="primary">Save thought</button><button type="button" class="ghost" id="btn-cancel-capture">Cancel</button></div>

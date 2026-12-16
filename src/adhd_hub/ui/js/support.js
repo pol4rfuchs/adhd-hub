@@ -13,7 +13,7 @@ const status = text => { $("plan-status").textContent = text; };
 let selected, generation = 0, search = 0;
 
 document.addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k"
+  if (!$("match-section").hidden && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k"
       && !$("app-shell").hidden && !document.querySelector("dialog[open]")) {
     event.preventDefault();
     $("btn-capture").click();
@@ -109,7 +109,7 @@ $("park").onclick = () => {
   $("capture-summary").value = activity.value;
 };
 async function wins() {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const zone = state.overviewCache?.insights?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const rows = await api("/support/today?timezone=" + encodeURIComponent(zone));
   $("win-list").replaceChildren();
   for (const row of rows) {
@@ -143,7 +143,7 @@ guard.onchange = () => {
 };
 setInterval(() => {
   const note = $("break-note");
-  if (!state.focusModeOn || state.focusState !== "working" || !Number(guard.value) || workingOn !== state.chosenId) {
+  if (panel.hidden || !state.focusModeOn || state.focusState !== "working" || !Number(guard.value) || workingOn !== state.chosenId) {
     workingOn = state.chosenId;
     started = null;
     note.hidden = true;
@@ -159,3 +159,21 @@ setInterval(() => {
   note.hidden = false;
   started = Date.now();
 }, 5000);
+
+for (const toggle of document.querySelectorAll("[data-support-control]")) {
+  const section = $(toggle.dataset.supportControl);
+  const key = "hub-show-" + section.id;
+  const apply = () => {
+    section.hidden = !toggle.checked;
+    if (section.hidden) {
+      section.open = false;
+      if (section.id === "match-section") $("capture-auto").checked = false;
+    }
+  };
+  toggle.checked = preferences.getItem(key) !== "false";
+  apply();
+  toggle.onchange = () => {
+    preferences.setItem(key, String(toggle.checked));
+    apply();
+  };
+}

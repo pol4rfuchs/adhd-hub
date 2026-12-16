@@ -241,3 +241,15 @@ The reader keeps one primary action, **Focus on this** (or **Return to focus**),
 Light uses warm paper surfaces and teal controls; dark uses charcoal surfaces and mint controls. Text is set in the bundled Figtree font. Theme cycling and AI Test / Load Models settings remain available.
 
 Appearance also offers named accent presets (Indigo keeps the previous look) and a custom colour picker. The selection saves in this browser; Default restores the two built-in palettes. Custom shades adapt to maintain readable text and selected states in light and dark mode. Status and warning colours keep their semantic roles.
+
+## Optional planning tools
+
+In Settings → Appearance, choose which planning controls to show on this device. These visibility choices do not change API permissions.
+
+- **Save a thought** also opens with Ctrl/⌘ K. For a new task, opt into matching a single likely local project. Ambiguous matches go to Inbox. Matching never merges tasks.
+- **Now → Plan a small step** lists up to 500 recent open tasks. A time or energy filter excludes tasks without that estimate. Select a task and save its estimates and optional handoff details. Connected agents can read them with `session_handoff`. Never enter credentials.
+- **Break down task** previews actions without changing the saved plan. The optional AI button sends only the goal (or summary) to the configured provider and falls back to local rules. Local suggestions reuse next steps, split compound goals or give a starter checklist.
+- **Still on track?** compares a supplied activity with the current goal. No desktop or transcript monitoring. Agents can call `detect_drift` when the work changes. The optional pause reminder runs in this open dashboard during active focus and resets on reload.
+- **Progress → Done today** lists completed tasks that are still done, using completion events. Adding an unplanned win creates a separate finished Inbox task. Counts may differ from historical event totals after undo.
+- Other MCP tools include `capture_thought`, `suggest_quick_win` and `break_down_task`. REST routes under `/api/support` use the normal Hub authentication. Extra estimates and handoff fields use the SQLite meta table and travel with the Hub backup.
+- Explicit overlap searches use Unicode tokens and a small set of German/English synonyms. For broader semantic hints, optionally mount an aligned multilingual word2vec text file read-only and set `ADHD_HUB_OVERLAP_VECTORS` to its path. No model is downloaded. Similarity only affects ranking.
