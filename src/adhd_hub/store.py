@@ -1237,6 +1237,32 @@ class Store:
             metadata=metadata,
         )
 
+    def save_support(self, thread_id, energy, plan):
+        with self._conn() as conn:
+            conn.execute("UPDATE threads SET energy=? WHERE id=?", (energy.value, thread_id))
+            conn.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                         ("support:"+thread_id, json.dumps(plan)))
+
+    def support_estimates(self):
+        with self._conn() as conn:
+            return {row["key"][8:]: json.loads(row["value"]).get("minutes")
+                    for row in conn.execute("SELECT key,value FROM meta WHERE key LIKE 'support:%'")}
+
+    def support_done(self, zone, day):
+        from datetime import timedelta
+
+        from adhd_hub.events import THREAD_COMPLETED
+
+        with self._conn() as conn:
+            rows = conn.execute("""
+                SELECT t.id,t.summary,MAX(e.created_at) AS finished
+                FROM threads t JOIN activity_events e ON t.id=e.thread_id
+                WHERE t.status='done' AND e.event_type=? AND e.created_at>=?
+                GROUP BY t.id ORDER BY finished DESC
+            """, (THREAD_COMPLETED,(day-timedelta(days=1)).isoformat()))
+            return [dict(row) for row in rows
+                    if datetime.fromisoformat(row["finished"]).astimezone(zone).date()==day]
+
     def get_meta(self, key: str) -> str | None:
         with self._conn() as conn:
             row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()

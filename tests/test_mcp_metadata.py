@@ -5,6 +5,7 @@ from adhd_hub.mcp_app import build_mcp
 from adhd_hub.service import HubService
 
 PUBLIC_TOOLS = {
+    "capture_thought", "session_handoff", "suggest_quick_win", "break_down_task", "detect_drift",
     "check_overlap",
     "search_work",
     "suggest_duplicate_threads",
@@ -81,6 +82,7 @@ async def test_annotations_match_side_effects(tmp_path):
     profiles = {
         # read-only, destructive, idempotent, open-world
         (True, False, True, False): {
+            "session_handoff", "suggest_quick_win", "break_down_task", "detect_drift",
             "check_overlap",
             "search_work",
             "suggest_duplicate_threads",
@@ -105,7 +107,7 @@ async def test_annotations_match_side_effects(tmp_path):
         (False, True, False, True): {"upsert_thread", "upsert_progress", "mark_done"},
         (False, True, True, True): {"dismiss_thread"},
         (False, False, True, True): {"register_workspace"},
-        (False, False, False, True): {"push_openclaw_memory"},
+        (False, False, False, True): {"push_openclaw_memory", "capture_thought"},
     }
     assert set().union(*profiles.values()) == PUBLIC_TOOLS
     for expected, names in profiles.items():

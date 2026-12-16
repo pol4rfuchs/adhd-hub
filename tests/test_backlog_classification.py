@@ -15,6 +15,7 @@ from adhd_hub.models import Thread
 from adhd_hub.overlap import check_overlap
 
 # SHA-256 of the complete serialized results from a1ab560cd8f7cbb679abe74ff47f16c232801eb0.
+# shared-overlap updated for NFC equivalence of composed and decomposed café.
 REFERENCE = Path(__file__).with_name("fixtures") / "backlog" / "classifier-baseline.json"
 WORDS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "theta", "kappa", "lambda", "sigma",
          "review", "audit"]

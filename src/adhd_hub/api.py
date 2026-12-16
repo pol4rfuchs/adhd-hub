@@ -37,6 +37,8 @@ class ClockOffOverrideRequest(BaseModel):
 
 def build_router(service: HubService, auth_dep) -> APIRouter:
     router = APIRouter()
+    from adhd_hub.support import support_router
+    router.include_router(support_router(service, auth_dep))
 
     @router.get("/health")
     def health():

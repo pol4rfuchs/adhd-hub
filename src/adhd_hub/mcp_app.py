@@ -60,6 +60,60 @@ def build_mcp(service: HubService) -> MCPServer:
         ),
     )
 
+    from adhd_hub import support
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+        )
+    )
+    def capture_thought(
+        text: Annotated[
+            str, Field(description="Short thought or completed action without secrets")
+        ],
+        done: Annotated[bool, Field(description="Record an already completed action")] = False,
+    ) -> dict[str, Any]:
+        """Capture a new thought in Inbox, optionally as an unplanned win. Never include secrets."""
+        return support.capture(service, support.Capture(text=text, done=done))
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def session_handoff(
+        thread_id: Annotated[str, Field(description="Existing Hub thread identifier")],
+    ) -> dict[str, Any]:
+        """Read the current goal, next actions, branch, files and decisions."""
+        return support.handoff(service, thread_id)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def suggest_quick_win(
+        energy: Annotated[
+            EnergyLevel | None, Field(description="Maximum available energy level")
+        ] = None,
+        minutes: Annotated[
+            int | None, Field(description="Available minutes for the next step")
+        ] = None,
+    ) -> dict[str, Any]:
+        """Suggest a short open task within optional energy and time limits."""
+        return {
+            "choices": [t for t in support.choices(service, energy, minutes) if not t["blocked"]][
+                :3
+            ]
+        }
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def break_down_task(
+        thread_id: Annotated[str, Field(description="Existing Hub thread identifier")],
+    ) -> dict[str, Any]:
+        """Suggest small local steps without overwriting progress."""
+        return support.breakdown(service, thread_id)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def detect_drift(
+        thread_id: Annotated[str, Field(description="Existing Hub thread identifier")],
+        activity: Annotated[str, Field(description="Short current activity description")],
+    ) -> dict[str, Any]:
+        """Compare an activity summary with the chosen goal. Advisory only."""
+        return support.drift(service, thread_id, activity)
+
     @mcp.tool(
         annotations=ToolAnnotations(
             readOnlyHint=True,
