@@ -41,7 +41,7 @@ While working:
 
 - **Mark step done** completes it;
 - **Pause and leave a note** saves the next pickup action. If that note is missing or vague, a quiet hint sits under the field. **Use Focus** or **Use next step** copies an existing line into the field for you to edit or undo; nothing is saved until you pause. Pause, save, and done stay available either way;
-- **Focus mode** can hide extra information and optionally run a 15-, 25-, or 45-minute timer.
+- **Focus mode** can hide extra information and optionally run a 5-, 15-, 25-, or 45-minute timer.
 
 The **⋯** menu contains secondary actions such as **Choose another step**, **Open in My work**, **Copy agent prompt**, and **Mark step done** when you are not mid-step.
 

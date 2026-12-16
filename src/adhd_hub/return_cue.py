@@ -85,7 +85,11 @@ _GENERIC_NOUNS = _words(
     """
 )
 
-_GENERIC = _FILLER | _GENERIC_VERBS | _GENERIC_NOUNS
+_GENERIC = _words("""
+morgen später nochmal noch mal anschauen weitermachen weiter machen fortsetzen
+heute demnächst dann bald hier dort das die den der ein eine mit und ich muss
+sollte wieder prüfen überprüfen erledigen aufgabe projekt danach daran arbeiten
+""") | _FILLER | _GENERIC_VERBS | _GENERIC_NOUNS
 
 _WORD_RE = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?", re.UNICODE)
 # Concrete anchors: something a person or agent can open, run or look up.

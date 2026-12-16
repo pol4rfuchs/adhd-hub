@@ -78,12 +78,40 @@ _STOP = {
     "using",
     "use",
     "used",
+    "der", "die", "das", "den", "dem", "ein", "eine", "und", "mit", "für", "auf", "von", "noch", "ich", "bei", "zum", "zur",
 }
 
 
 def tokenize(text: str) -> set[str]:
-    words = re.findall(r"[a-z0-9][a-z0-9\-_/]{2,}", text.lower())
+    words = re.findall(r"[^\W_][\w/-]{2,}", unicodedata.normalize("NFC", text).casefold())
     return {w for w in words if w not in _STOP}
+
+
+# Local concept matching only affects ranking. Exact goal identity stays separate.
+_CONCEPTS = {
+    alias: group.split()[0]
+    for group in (
+        "backup backups sicherung datensicherung sichern",
+        "restore wiederherstellen wiederherstellung zurückspielen",
+        "configure konfigurieren einrichten einrichtung setup configuration konfiguration",
+        "migrate migration migrieren umziehen umzug",
+        "install installieren installation",
+        "update aktualisieren aktualisierung upgrade",
+        "test testen prüfen überprüfen check verify",
+        "remove entfernen löschen delete",
+        "repair reparieren beheben fix",
+        "database datenbank",
+        "server host",
+        "authentication anmeldung login authentifizierung",
+        "certificate zertifikat zertifikate certificates",
+        "documentation dokumentation dokumentieren docs",
+    )
+    for alias in group.split()
+}
+
+
+def concepts(tokens: set[str] | frozenset[str]) -> set[str]:
+    return {_CONCEPTS.get(word, word) for word in tokens}
 
 
 def normalize_goal(text: str | None) -> str:
@@ -206,6 +234,10 @@ def _score_thread(q_tokens: set[str], q_l: str, thread: _ScoringThread) -> tuple
     reasons: list[str] = []
     if score > 0:
         reasons.append(f"token_overlap={score:.2f}")
+    related = concepts(q_tokens) & concepts(thread.tokens)
+    if len(related) >= 2 and related - concepts(q_tokens & thread.tokens):
+        score += 0.18
+        reasons.append("shared_concepts=" + ",".join(sorted(related)[:4]))
 
     # Substring / phrase hints — slug helps project routing but should not collapse
     # distinct outcomes inside the same project.
