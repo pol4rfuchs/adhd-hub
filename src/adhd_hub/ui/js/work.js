@@ -1873,7 +1873,15 @@ export async function saveProject() {
     setMsg(orgNorepo ? "Organisation project saved." : "Project saved.");
     state.projectFilter = saved.slug;
     $("project-dialog").close();
+    closeProjectsDrawer({ restoreFocus: false });
+    const opener = document.activeElement;
     await loadAll();
+    // The New menu closes and project controls are rebuilt during the refresh.
+    // Respect anyone who already moved on while the request was in flight.
+    if (state.activeScreen === "work" && state.projectFilter === saved.slug &&
+        (document.activeElement === document.body || document.activeElement === opener)) {
+      $("btn-edit-project").focus();
+    }
   }
 export async function renameProject() {
     if (!state.projectFilter) return;

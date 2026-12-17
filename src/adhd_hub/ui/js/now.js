@@ -1062,31 +1062,27 @@ export function renderReminders(due, all) {
     banner.querySelectorAll("[data-dismiss-reminder]").forEach((btn) =>
       btn.addEventListener("click", () => dismissReminder(btn.dataset.dismissReminder))
     );
-    if (state.activeScreen === "now") {
-      strip.hidden = false;
-      strip.innerHTML = dueList
-        .slice(0, 3)
-        .map((r) => {
-          return `<div class="check-item" data-reminder="${escapeHtml(r.id)}">
-            ${CHECK_ICONS.reminder}
-            <div class="check-copy"><h3 class="check-title">${escapeHtml(r.message)}</h3><p class="check-meta">${escapeHtml(reminderMeta(r))}</p></div>
-            <div class="check-actions">
-              <button type="button" class="ghost" data-snooze="${escapeHtml(r.id)}">Snooze…</button>
-              <button type="button" class="link-button" data-dismiss-reminder="${escapeHtml(r.id)}">Dismiss</button>
-            </div>
-          </div>`;
-        })
-        .join("");
-      strip.querySelectorAll("[data-snooze]").forEach((btn) =>
-        btn.addEventListener("click", () => openSnoozeDialog(btn.dataset.snooze))
-      );
-      strip.querySelectorAll("[data-dismiss-reminder]").forEach((btn) =>
-        btn.addEventListener("click", () => dismissReminder(btn.dataset.dismissReminder))
-      );
-    } else {
-      strip.hidden = true;
-      strip.innerHTML = "";
-    }
+    // Now may be hidden when the overview loads. Keep its checks ready for navigation.
+    strip.hidden = false;
+    strip.innerHTML = dueList
+      .slice(0, 3)
+      .map((r) => {
+        return `<div class="check-item" data-reminder="${escapeHtml(r.id)}">
+          ${CHECK_ICONS.reminder}
+          <div class="check-copy"><h3 class="check-title">${escapeHtml(r.message)}</h3><p class="check-meta">${escapeHtml(reminderMeta(r))}</p></div>
+          <div class="check-actions">
+            <button type="button" class="ghost" data-snooze="${escapeHtml(r.id)}">Snooze…</button>
+            <button type="button" class="link-button" data-dismiss-reminder="${escapeHtml(r.id)}">Dismiss</button>
+          </div>
+        </div>`;
+      })
+      .join("");
+    strip.querySelectorAll("[data-snooze]").forEach((btn) =>
+      btn.addEventListener("click", () => openSnoozeDialog(btn.dataset.snooze))
+    );
+    strip.querySelectorAll("[data-dismiss-reminder]").forEach((btn) =>
+      btn.addEventListener("click", () => dismissReminder(btn.dataset.dismissReminder))
+    );
     syncNowChecks();
     syncNeedsYou();
   }
@@ -1371,6 +1367,7 @@ export function updateReturnDensityUi() {
     document.querySelectorAll("[data-return-density]").forEach((btn) => {
       const on = btn.getAttribute("data-return-density") === state.returnDensity;
       btn.setAttribute("aria-checked", String(on));
+      btn.tabIndex = on ? 0 : -1;
     });
   }
 
