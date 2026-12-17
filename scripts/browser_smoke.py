@@ -749,7 +749,9 @@ def main():
                     "https://github.com/example/my-website"
                 )
                 page.screenshot(path=str(screenshots / "project-edit-dialog.png"))
-                page.locator("#btn-close-project").click()
+                page.locator("#btn-save-project").press("Enter")
+                expect(page.locator("#project-dialog")).to_be_hidden()
+                expect(page.locator("#btn-edit-project")).to_be_focused()
                 page.get_by_role("button", name="All projects", exact=True).click()
                 expect(page.locator("#threads .thread-project").first).to_be_visible()
                 expect(page.locator("#threads .thread-status").first).to_have_text("In focus")
@@ -936,6 +938,14 @@ def main():
                 expect(blocked.locator(_CALENDAR_BODY)).to_be_hidden()
                 blocked.locator(_CALENDAR_SUMMARY).click()
                 expect(blocked.locator(_CALENDAR_BODY)).to_be_visible()
+                # Creating from the New menu leaves no visible dialog opener to restore.
+                blocked.get_by_role("button", name="My work", exact=True).click()
+                blocked.locator("#work-new-menu summary").click()
+                blocked.locator("#btn-new-project").click()
+                blocked.locator("#p_title").fill("Keyboard project")
+                blocked.locator("#btn-save-project").press("Enter")
+                expect(blocked.locator("#work-title")).to_have_text("Keyboard project")
+                expect(blocked.locator("#btn-edit-project")).to_be_focused()
                 isolated.close()
                 assert not errors, errors
                 browser.close()
