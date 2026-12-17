@@ -2060,6 +2060,8 @@ body.return-short .now-overview { display: none; }
 .setting-label, label.setting-label { display: block; margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink); }
 .setting-text .hint { margin: .125rem 0 0; }
 .setting-text .hint:empty { display: none; }
+#daily-goal:disabled { cursor: not-allowed; border-style: dashed; color: var(--muted); }
+#custom-goal { width: 8rem; max-width: 100%; }
 .setting > select, .setting-actions > select { width: auto; min-width: 220px; max-width: 100%; }
 .setting > input:where(:not([type="checkbox"], [type="radio"])) { flex: 0 1 280px; width: auto; min-width: 0; }
 .setting > input.short-field { flex: 0 0 auto; width: 6.5rem; }
@@ -2676,6 +2678,3 @@ dialog::backdrop { background: rgb(31 35 40 / .45); }
 @media (prefers-reduced-motion: reduce) {
   .backlog-view * { transition: none !important; animation: none !important; }
 }
-
-#daily-goal:disabled { cursor: not-allowed; border-style: dashed; color: var(--muted); }
-#custom-goal { width: 8rem; max-width: 100%; }
