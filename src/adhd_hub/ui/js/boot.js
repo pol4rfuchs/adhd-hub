@@ -363,8 +363,13 @@ bindThemeControls();
 bindCompletionCalendar();
 wireProjectsDrawer();
 $("rewards-enabled").checked = preferences.getItem("adhd_hub_rewards") === "true";
-const savedGoal = preferences.getItem("adhd_hub_daily_goal") || "1";
-$("daily-goal").value = ["1", "3", "5"].includes(savedGoal) ? savedGoal : "1";
+$("goal-only").checked = preferences.getItem("adhd_hub_goal_only") === "true";
+const storedGoal = Number(preferences.getItem("adhd_hub_daily_goal"));
+const savedGoal = Number.isSafeInteger(storedGoal) && storedGoal > 0 ? String(storedGoal) : "1";
+$("custom-goal").value = savedGoal;
+$("daily-goal").value = ["1", "3", "5"].includes(savedGoal) ? savedGoal : "custom";
+$("goal-only").addEventListener("change", saveRewardPreferences);
+$("custom-goal").addEventListener("change", saveRewardPreferences);
 $("rewards-enabled").addEventListener("change", saveRewardPreferences);
 $("daily-goal").addEventListener("change", saveRewardPreferences);
 document.querySelectorAll("[data-screen]").forEach((button) => {
