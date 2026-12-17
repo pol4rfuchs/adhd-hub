@@ -528,6 +528,9 @@ def main():
                         }));
                         const calendarOverview = { ...overview, insights: { ...overview.insights,
                             completion_days: completionDays, as_of: '2026-11-02', timezone: 'UTC' } };
+                        // The calendar retains a matching month across refreshes. Isolate
+                        // the fixture even when the real calendar overlaps its dates.
+                        renderStats({ ...overview, insights: { ...overview.insights, completion_days: [] } });
                         renderStats(calendarOverview);
                         const grid = el('completion-calendar-days');
                         check(grid.children.length === 78, 'Twelve-week calendar');
@@ -551,6 +554,8 @@ def main():
                         check([...grid.children].every(d => d.dataset.level === '0'), 'Neutral quiet days');
                         check(el('completion-calendar-summary').textContent.includes('No recorded completions'), 'Calm empty calendar');
                     } finally {
+                        // Drop the fixture month before restoring the live overview.
+                        renderStats({ ...overview, insights: { ...overview.insights, completion_days: [] } });
                         renderStats(overview);
                     }
                 }""")
@@ -697,16 +702,17 @@ def main():
                 ] == 12
                 page.locator("#btn-backlog-open").click()
                 expect(page.locator("#backlog-view")).to_be_visible()
-                expect(page.locator("#backlog-wizard-nav .backlog-wizard")).to_be_visible()
-                expect(page.locator('#backlog-wizard-nav [aria-current="step"]')).to_contain_text(
-                    "Overview"
-                )
+                wizard = page.get_by_role("list", name="Migration steps", exact=True)
+                expect(wizard).to_be_visible()
+                expect(wizard.locator('[aria-current="step"]')).to_contain_text("Overview")
                 expect(page.locator("#backlog-overview-body")).to_contain_text(
-                    re.compile(r"Choose a project|No scan yet|Backlog tools")
+                    re.compile(r"Pick a project above|No scan yet")
                 )
-                page.locator("#btn-backlog-scan").focus()
+                # No scan exists yet. Exercise Tab on enabled steps instead.
+                expect(page.locator("#btn-backlog-plan")).to_be_disabled()
+                wizard.get_by_role("button", name="Overview", exact=True).focus()
                 page.keyboard.press("Tab")
-                expect(page.locator("#btn-backlog-plan")).to_be_focused()
+                expect(wizard.get_by_role("button", name="Scan", exact=True)).to_be_focused()
                 page.get_by_role("button", name="History", exact=True).click()
                 expect(page.locator('[data-backlog-panel="history"]')).to_be_visible()
                 expect(page.locator("#backlog-history-body")).to_contain_text(
@@ -715,13 +721,19 @@ def main():
                 # Without a plan, approve stays quiet (no confirmation dialog).
                 page.get_by_role("button", name="Confirm import", exact=True).click()
                 expect(page.locator("#btn-backlog-approve-local")).to_be_visible()
-                page.locator("#btn-backlog-approve-local").click()
+                expect(page.locator("#btn-backlog-approve-local")).to_be_disabled()
                 expect(page.locator("#confirm-dialog")).to_be_hidden()
                 toast_close = page.locator("#toast-host .toast-close")
                 if toast_close.count():
                     toast_close.first.click()
                 page.screenshot(path=str(screenshots / "backlog-overview.png"), full_page=True)
                 page.set_viewport_size({"width": 390, "height": 844})
+                # Mobile exposes the same step list inside a collapsed menu.
+                step_menu = page.locator("#backlog-wizard-nav .backlog-stepper-menu > summary")
+                step_menu.click()
+                expect(wizard).to_be_visible()
+                expect(wizard.locator('[aria-current="step"]')).to_contain_text("Confirm import")
+                step_menu.click()
                 page.screenshot(path=str(screenshots / "backlog-mobile.png"), full_page=True)
                 page.set_viewport_size({"width": 1440, "height": 1080})
                 page.get_by_role("button", name="Now", exact=True).click()
