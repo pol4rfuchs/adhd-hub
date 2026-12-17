@@ -1168,7 +1168,10 @@
   </dialog>
   <dialog id="snooze-dialog" aria-labelledby="snooze-title">
     <form method="dialog" class="dialog-card">
-      <h2 id="snooze-title">Snooze reminder</h2>
+      <header class="dialog-head">
+        <h2 id="snooze-title">Snooze reminder</h2>
+        <button type="button" class="icon-button dialog-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
       <label>Remind me
         <select id="snooze-delay" autofocus>
           <option value="60">In 1 hour</option>
