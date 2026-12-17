@@ -180,7 +180,7 @@ Project settings opens with the basics (name, description, tags, repository). **
 
 ## Optional small wins
 
-In **Settings → Appearance**, turn **Gentle rewards** on or off and choose a daily goal of one, three, or five finished threads. Rewards start off by default. These preferences are saved per browser.
+In **Settings → Appearance**, enable **Gentle rewards** or choose **Goal only** to show your target without ranks or milestones. Both start off by default. Choose one, three, five or a custom positive whole number of finished threads. These preferences are saved per browser.
 
 - Each currently finished thread contributes 10 XP. Every five finished threads adds a level.
 - XP is calculated from actual hub records, including completions made by assistants; refreshing or repeating a completion does not add another thread's XP. Completion retries preserve the original date and do not append duplicate status notes.

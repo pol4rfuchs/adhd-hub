@@ -1,18 +1,31 @@
 import { state, preferences, prefersReducedMotion, $, setMsg, escapeHtml } from './state.js';
 
+function dailyGoal() {
+    const value = $("daily-goal").value;
+    return value === "custom" ? $("custom-goal").valueAsNumber : Number(value);
+  }
+
 export function renderRewards() {
     const enabled = $("rewards-enabled").checked;
     $("rewards-panel").hidden = !enabled;
     $("rewards-off").hidden = enabled;
-    $("daily-goal").disabled = !enabled;
+    const showGoal = enabled || $("goal-only").checked;
+    $("goal-only-row").hidden = enabled;
+    $("daily-goal").disabled = !showGoal;
+    $("custom-goal-row").hidden = !showGoal || $("daily-goal").value !== "custom";
+    $("daily-goal-hint").textContent = showGoal
+      ? "A soft target. Missing it changes nothing."
+      : "Turn on Gentle rewards or Goal only to choose a daily goal.";
+    $("daily-progress").hidden = !showGoal || !state.overviewCache;
     $("btn-share-progress").hidden = !enabled || !state.overviewCache?.rewards;
-    if (!enabled || !state.overviewCache) return;
+    if (!showGoal || !state.overviewCache) return;
     const total = state.overviewCache.done || 0;
     const today = state.overviewCache.done_today || 0;
-    const goal = Number($("daily-goal").value);
+    const goal = dailyGoal();
     const met = today >= goal;
     $("goal-count").textContent = `${today} of ${goal} small ${goal === 1 ? "win" : "wins"}.`;
     $("rewards-caption").textContent = met ? "A little win, well earned. It’s okay to leave it here." : "Missing it changes nothing.";
+    if (!enabled) return;
     const rewards = state.overviewCache.rewards;
     if (!rewards) return;
     $("reward-level").textContent = `Level ${rewards.level} · ${rewards.xp} XP · ${total} ${total === 1 ? "step" : "steps"} finished`;
@@ -114,7 +127,12 @@ export function celebrate() {
   }
 export function saveRewardPreferences() {
     preferences.setItem("adhd_hub_rewards", String($("rewards-enabled").checked));
-    preferences.setItem("adhd_hub_daily_goal", $("daily-goal").value);
+    preferences.setItem("adhd_hub_goal_only", String($("goal-only").checked));
+    if (!Number.isSafeInteger(dailyGoal()) || dailyGoal() < 1) {
+      $("custom-goal").value = preferences.getItem("adhd_hub_daily_goal") || "1";
+      setMsg("Use a positive whole number. Your previous goal is still set.");
+    }
+    preferences.setItem("adhd_hub_daily_goal", String(dailyGoal()));
     if (!$("rewards-enabled").checked) {
       dismissCelebration();
       $("share-dialog").close();

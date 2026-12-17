@@ -392,6 +392,7 @@
             </details>
           </div>
         </details>
+        <p id="daily-progress" hidden class="goal-line"><strong id="goal-label">Today’s gentle goal:</strong> <span id="goal-count">0 of 1 small win.</span> <span id="rewards-caption">Missing it changes nothing.</span></p>
         <section id="rewards-panel" class="progress-rewards" aria-labelledby="rank-name" hidden>
           <div class="progress-card rank-card">
             <div class="rank-head">
@@ -405,7 +406,6 @@
               <progress id="rank-progress" aria-label="Progress to next rank" max="5" value="0"></progress>
               <p id="rank-next" class="rank-next"></p>
             </div>
-            <p class="goal-line"><strong id="goal-label">Today’s gentle goal:</strong> <span id="goal-count">0 of 1 small win.</span> <span id="rewards-caption">Missing it changes nothing.</span></p>
           </div>
           <section class="badges-section" aria-labelledby="badges-title">
             <div class="badges-head"><h2 id="badges-title">Milestones</h2><span id="badge-count" class="badge-count"></span></div>
@@ -586,8 +586,16 @@
                     <span class="switch"><input type="checkbox" role="switch" id="rewards-enabled" aria-describedby="rewards-hint" /><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></span>
                   </div>
                   <div class="setting">
-                    <div class="setting-text"><label class="setting-label" for="daily-goal">Daily goal</label><p class="hint" id="daily-goal-hint">A soft target while rewards are on. Missing it changes nothing.</p></div>
-                    <select id="daily-goal" aria-describedby="daily-goal-hint"><option value="1">One small win</option><option value="3">Three small wins</option><option value="5">Five small wins</option></select>
+                    <div class="setting-text"><label class="setting-label" for="daily-goal">Daily goal</label><p class="hint" id="daily-goal-hint">Turn on Gentle rewards or Goal only to choose a daily goal.</p></div>
+                    <select id="daily-goal" aria-describedby="daily-goal-hint"><option value="1">One small win</option><option value="3">Three small wins</option><option value="5">Five small wins</option><option value="custom">Custom…</option></select>
+                  </div>
+                  <div class="setting" id="custom-goal-row" hidden>
+                    <label class="setting-label" for="custom-goal">Wins per day</label>
+                    <input type="number" id="custom-goal" min="1" step="1" required inputmode="numeric" value="1">
+                  </div>
+                  <div class="setting" id="goal-only-row">
+                    <div class="setting-text"><label class="setting-label" for="goal-only">Goal only</label><p class="hint" id="goal-only-hint">Show your daily goal without ranks or milestones.</p></div>
+                    <span class="switch"><input type="checkbox" role="switch" id="goal-only" aria-describedby="goal-only-hint"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></span>
                   </div>
                   <div class="setting">
                     <div class="setting-text"><label class="setting-label" for="timezone">Time zone</label><p class="hint" id="timezone-hint">Decides when a new day starts, for everyone using this hub.</p></div>
