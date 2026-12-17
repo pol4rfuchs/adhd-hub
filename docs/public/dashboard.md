@@ -49,6 +49,8 @@ After completion, the toast offers **Undo**. A failed undo can be retried; once 
 
 Below the card, the dashboard links to open steps, this week’s finished steps, and projects. **Gentle checks** show due reminders and older work that may need a keep/snooze decision. Finished threads remain under **My work → Finished**.
 
+Choose **Snooze…** on a due reminder for one hour, tomorrow at 09:00, or 3, 7 or 14 days. You can also choose a local date and time on your device, from 5 minutes to 14 days ahead. The Hub rounds up to whole minutes. **Ask me next week** applies separately to older work.
+
 ## My work: browse and review
 
 Desktop **My work** uses two columns: projects on the left and steps on the right.

@@ -1174,6 +1174,29 @@
       <div class="actions"><button type="submit" class="primary">Save reminder</button><button type="button" class="ghost" id="btn-cancel-reminder">Cancel</button></div>
     </form>
   </dialog>
+  <dialog id="snooze-dialog" aria-labelledby="snooze-title">
+    <form method="dialog" class="dialog-card">
+      <h2 id="snooze-title">Snooze reminder</h2>
+      <label>Remind me
+        <select id="snooze-delay" autofocus>
+          <option value="60">In 1 hour</option>
+          <option value="tomorrow">Tomorrow at 09:00</option>
+          <option value="4320">In 3 days</option>
+          <option value="10080">In 7 days</option>
+          <option value="20160">In 14 days</option>
+          <option value="custom">Choose date and time…</option>
+        </select>
+      </label>
+      <label id="snooze-custom" hidden>Local date and time
+        <input id="snooze-time" type="datetime-local" required disabled aria-describedby="snooze-hint">
+      </label>
+      <p class="hint" id="snooze-hint">Use your device’s local time, from 5 minutes to 14 days ahead.</p>
+      <div class="actions">
+        <button type="submit" class="primary">Snooze</button>
+        <button type="button" class="ghost" data-dialog-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="cli-connect-dialog" aria-labelledby="cli-connect-title">
     <form method="dialog" class="dialog-card">
       <header class="dialog-head">
