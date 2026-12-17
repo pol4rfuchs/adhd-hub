@@ -828,10 +828,11 @@ def main():
                 expect(page.locator("#work-title")).to_have_text("Project unavailable")
                 expect(page.locator("#btn-edit-project")).to_be_hidden()
                 page.unroute("**/api/projects/my-website")
-                # Error toasts stay until dismissed and sit over the mobile nav.
-                toast_close = page.locator("#toast-host .toast-close")
-                if toast_close.count():
-                    toast_close.first.click()
+                # A save confirmation can still be present when the project request fails.
+                failure = page.locator("#toast-host .toast-error", has_text="Temporary test failure")
+                expect(failure).to_be_visible()
+                failure.locator(".toast-close").click()
+                expect(failure).to_have_count(0)
                 expect(page.locator("#toast-host .toast")).to_have_count(0)
                 page.get_by_role("button", name="All projects", exact=True).click()
                 page.get_by_role("button", name="Now", exact=True).click()
@@ -891,7 +892,7 @@ def main():
                     page.locator("#clock-off-enabled").uncheck()
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.get_by_role("button", name="Now", exact=True).click()
-                seed(
+                vague_thread = seed(
                     "/threads",
                     {
                         "summary": "Finish the homepage intro",
@@ -906,12 +907,17 @@ def main():
                 page.get_by_role("button", name="My work", exact=True).click()
                 page.locator("#btn-open-projects-drawer").click()
                 page.locator('#project-list button.proj[data-slug="my-website"]').click()
-                page.locator("#thread-search").fill("homepage intro")
-                vague_row = page.locator("#threads .thread", has_text="Finish the homepage intro")
+                # Check the regular row before the debounced search replaces it.
+                thread_id = vague_thread["id"]
+                vague_row = page.locator(f'#threads [data-notes="{thread_id}"]')
                 expect(vague_row).to_be_visible()
                 expect(vague_row.locator(".thread-scan")).to_contain_text("Open service.py")
                 expect(vague_row.locator(".thread-scan")).not_to_contain_text("Continue later")
-                vague_row.click()
+                page.locator("#thread-search").fill("homepage intro")
+                # The same words can also occur in a wiki result.
+                result = page.locator(f'#threads [data-search-thread="{thread_id}"]')
+                expect(result).to_contain_text("Finish the homepage intro")
+                result.click()
                 page.locator("#btn-notes-focus").click()
                 expect(page.locator("#now-view")).to_be_visible()
                 expect(page.locator("#next-card .resume-step")).to_have_count(0)
