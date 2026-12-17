@@ -400,6 +400,21 @@ $("rewards-off").querySelector("[data-screen]")?.addEventListener("click", () =>
 });
 updateFocusModeUi();
 updateReturnDensityUi();
+// Arrow keys select through the existing click handlers, including preference storage.
+document.querySelectorAll('.theme-toggle[role="radiogroup"]').forEach((group) => {
+  group.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    const radios = Array.from(group.querySelectorAll('button[role="radio"]:enabled'));
+    const index = radios.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = radios[(index + step + radios.length) % radios.length];
+    next.click();
+    next.focus();
+  });
+});
 document.querySelectorAll("[data-return-density]").forEach((btn) => {
   btn.addEventListener("click", () => setReturnDensity(btn.getAttribute("data-return-density")));
 });

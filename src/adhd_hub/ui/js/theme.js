@@ -48,6 +48,7 @@ export function syncThemeToggles(selection = getThemePreference()) {
     group.querySelectorAll("[data-theme-value]").forEach((button) => {
       const selected = button.dataset.themeValue === selection;
       button.setAttribute("aria-checked", String(selected));
+      button.tabIndex = selected ? 0 : -1;
       button.classList.toggle("is-active", selected);
     });
   });

@@ -620,6 +620,21 @@ def main():
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
                 page.screenshot(path=str(screenshots / "settings-light.png"), full_page=True)
                 page.locator("#settings-preferences [data-theme-value=\"dark\"]").click()
+                for attr, start, first in (
+                    ("data-theme-value", "dark", "system"),
+                    ("data-return-density", "deep", "short"),
+                ):
+                    last_radio = page.locator(f'#settings-preferences [{attr}="{start}"]')
+                    first_radio = page.locator(f'#settings-preferences [{attr}="{first}"]')
+                    last_radio.click()
+                    last_radio.press("ArrowRight")
+                    expect(first_radio).to_be_focused()
+                    expect(first_radio).to_have_attribute("aria-checked", "true")
+                    expect(last_radio).to_have_attribute("tabindex", "-1")
+                    first_radio.press("ArrowUp")
+                    expect(last_radio).to_be_focused()
+                    expect(last_radio).to_have_attribute("aria-checked", "true")
+                    expect(last_radio).to_have_attribute("tabindex", "0")
                 page.get_by_role("tab", name="Coding agents", exact=True).click()
                 expect(page.locator("#install-cmd")).to_be_visible()
                 expect(page.get_by_role("button", name="Allow this computer", exact=True)).to_be_visible()

@@ -1326,6 +1326,7 @@ export function updateReturnDensityUi() {
     document.querySelectorAll("[data-return-density]").forEach((btn) => {
       const on = btn.getAttribute("data-return-density") === state.returnDensity;
       btn.setAttribute("aria-checked", String(on));
+      btn.tabIndex = on ? 0 : -1;
     });
   }
 
