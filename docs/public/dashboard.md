@@ -49,6 +49,8 @@ After completion, the toast offers **Undo**. A failed undo can be retried; once 
 
 Below the card, the dashboard links to open steps, this week’s finished steps, and projects. **Gentle checks** show due reminders and older work that may need a keep/snooze decision. Finished threads remain under **My work → Finished**.
 
+Choose **Snooze…** on a due reminder for one hour, tomorrow at 09:00, or 3, 7 or 14 days. You can also choose a local date and time on your device, from 5 minutes to 14 days ahead. The Hub rounds up to whole minutes. **Ask me next week** applies separately to older work.
+
 ## My work: browse and review
 
 Desktop **My work** uses two columns: projects on the left and steps on the right.
@@ -180,7 +182,7 @@ Project settings opens with the basics (name, description, tags, repository). **
 
 ## Optional small wins
 
-In **Settings → Appearance**, turn **Gentle rewards** on or off and choose a daily goal of one, three, or five finished threads. Rewards start off by default. These preferences are saved per browser.
+In **Settings → Appearance**, enable **Gentle rewards** or choose **Goal only** to show your target without ranks or milestones. Both start off by default. Choose one, three, five or a custom positive whole number of finished threads. These preferences are saved per browser.
 
 - Each currently finished thread contributes 10 XP. Every five finished threads adds a level.
 - XP is calculated from actual hub records, including completions made by assistants; refreshing or repeating a completion does not add another thread's XP. Completion retries preserve the original date and do not append duplicate status notes.

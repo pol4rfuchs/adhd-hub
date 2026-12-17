@@ -434,6 +434,7 @@
             </details>
           </div>
         </details>
+        <p id="daily-progress" hidden class="goal-line"><strong id="goal-label">Today’s gentle goal:</strong> <span id="goal-count">0 of 1 small win.</span> <span id="rewards-caption">Missing it changes nothing.</span></p>
         <section id="rewards-panel" class="progress-rewards" aria-labelledby="rank-name" hidden>
           <div class="progress-card rank-card">
             <div class="rank-head">
@@ -447,7 +448,6 @@
               <progress id="rank-progress" aria-label="Progress to next rank" max="5" value="0"></progress>
               <p id="rank-next" class="rank-next"></p>
             </div>
-            <p class="goal-line"><strong id="goal-label">Today’s gentle goal:</strong> <span id="goal-count">0 of 1 small win.</span> <span id="rewards-caption">Missing it changes nothing.</span></p>
           </div>
           <section class="badges-section" aria-labelledby="badges-title">
             <div class="badges-head"><h2 id="badges-title">Milestones</h2><span id="badge-count" class="badge-count"></span></div>
@@ -637,8 +637,16 @@
                     <span class="switch"><input type="checkbox" role="switch" id="rewards-enabled" aria-describedby="rewards-hint" /><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></span>
                   </div>
                   <div class="setting">
-                    <div class="setting-text"><label class="setting-label" for="daily-goal">Daily goal</label><p class="hint" id="daily-goal-hint">A soft target while rewards are on. Missing it changes nothing.</p></div>
-                    <select id="daily-goal" aria-describedby="daily-goal-hint"><option value="1">One small win</option><option value="3">Three small wins</option><option value="5">Five small wins</option></select>
+                    <div class="setting-text"><label class="setting-label" for="daily-goal">Daily goal</label><p class="hint" id="daily-goal-hint">Turn on Gentle rewards or Goal only to choose a daily goal.</p></div>
+                    <select id="daily-goal" aria-describedby="daily-goal-hint"><option value="1">One small win</option><option value="3">Three small wins</option><option value="5">Five small wins</option><option value="custom">Custom…</option></select>
+                  </div>
+                  <div class="setting" id="custom-goal-row" hidden>
+                    <label class="setting-label" for="custom-goal">Wins per day</label>
+                    <input type="number" id="custom-goal" min="1" step="1" required inputmode="numeric" value="1">
+                  </div>
+                  <div class="setting" id="goal-only-row">
+                    <div class="setting-text"><label class="setting-label" for="goal-only">Goal only</label><p class="hint" id="goal-only-hint">Show your daily goal without ranks or milestones.</p></div>
+                    <span class="switch"><input type="checkbox" role="switch" id="goal-only" aria-describedby="goal-only-hint"><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></span>
                   </div>
                   <div class="setting">
                     <div class="setting-text"><label class="setting-label" for="timezone">Time zone</label><p class="hint" id="timezone-hint">Decides when a new day starts, for everyone using this hub.</p></div>
@@ -1216,6 +1224,32 @@
       <label id="reminder-due-label">Date and time <input id="reminder-due" type="datetime-local" /></label>
       <p id="reminder-error" class="msg error" role="alert"></p>
       <div class="actions"><button type="submit" class="primary">Save reminder</button><button type="button" class="ghost" id="btn-cancel-reminder">Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="snooze-dialog" aria-labelledby="snooze-title">
+    <form method="dialog" class="dialog-card">
+      <header class="dialog-head">
+        <h2 id="snooze-title">Snooze reminder</h2>
+        <button type="button" class="icon-button dialog-close" data-dialog-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <label>Remind me
+        <select id="snooze-delay" autofocus>
+          <option value="60">In 1 hour</option>
+          <option value="tomorrow">Tomorrow at 09:00</option>
+          <option value="4320">In 3 days</option>
+          <option value="10080">In 7 days</option>
+          <option value="20160">In 14 days</option>
+          <option value="custom">Choose date and time…</option>
+        </select>
+      </label>
+      <label id="snooze-custom" hidden>Local date and time
+        <input id="snooze-time" type="datetime-local" required disabled aria-describedby="snooze-hint">
+      </label>
+      <p class="hint" id="snooze-hint">Use your device’s local time, from 5 minutes to 14 days ahead.</p>
+      <div class="actions">
+        <button type="submit" class="primary">Snooze</button>
+        <button type="button" class="ghost" data-dialog-close>Cancel</button>
+      </div>
     </form>
   </dialog>
   <dialog id="cli-connect-dialog" aria-labelledby="cli-connect-title">
