@@ -1046,13 +1046,13 @@ export function renderReminders(due, all) {
             <p class="need-detail">${escapeHtml(reminderMeta(r))}</p>
           </div>
           <div class="need-actions">
-            <button type="button" class="ghost" data-snooze="${escapeHtml(r.id)}">Snooze 1 hour</button>
+            <button type="button" class="ghost" data-snooze="${escapeHtml(r.id)}">Snooze…</button>
             <button type="button" class="link-button" data-dismiss-reminder="${escapeHtml(r.id)}">Dismiss</button>
           </div>
         </div>`)
       .join("");
     banner.querySelectorAll("[data-snooze]").forEach((btn) =>
-      btn.addEventListener("click", () => snoozeReminder(btn.dataset.snooze))
+      btn.addEventListener("click", () => openSnoozeDialog(btn.dataset.snooze))
     );
     banner.querySelectorAll("[data-dismiss-reminder]").forEach((btn) =>
       btn.addEventListener("click", () => dismissReminder(btn.dataset.dismissReminder))
@@ -1066,14 +1066,14 @@ export function renderReminders(due, all) {
             ${CHECK_ICONS.reminder}
             <div class="check-copy"><h3 class="check-title">${escapeHtml(r.message)}</h3><p class="check-meta">${escapeHtml(reminderMeta(r))}</p></div>
             <div class="check-actions">
-              <button type="button" class="ghost" data-snooze="${escapeHtml(r.id)}">Snooze 1 hour</button>
+              <button type="button" class="ghost" data-snooze="${escapeHtml(r.id)}">Snooze…</button>
               <button type="button" class="link-button" data-dismiss-reminder="${escapeHtml(r.id)}">Dismiss</button>
             </div>
           </div>`;
         })
         .join("");
       strip.querySelectorAll("[data-snooze]").forEach((btn) =>
-        btn.addEventListener("click", () => snoozeReminder(btn.dataset.snooze))
+        btn.addEventListener("click", () => openSnoozeDialog(btn.dataset.snooze))
       );
       strip.querySelectorAll("[data-dismiss-reminder]").forEach((btn) =>
         btn.addEventListener("click", () => dismissReminder(btn.dataset.dismissReminder))
@@ -1180,13 +1180,53 @@ export function renderDriftBanner() {
       renderFocus();
     });
   }
-export async function snoozeReminder(id) {
+function openSnoozeDialog(id) {
+    const dialog = $("snooze-dialog");
+    const form = dialog.querySelector("form");
+    const delay = $("snooze-delay");
+    const time = $("snooze-time");
+    form.reset();
+    time.oninput = () => time.setCustomValidity("");
+    delay.onchange = () => {
+      time.disabled = delay.value !== "custom";
+      $("snooze-custom").hidden = time.disabled;
+      time.setCustomValidity("");
+    };
+    delay.onchange();
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const now = new Date();
+      let minutes = Number(delay.value);
+      if (delay.value === "tomorrow") {
+        const morning = new Date(now);
+        morning.setDate(now.getDate() + 1);
+        morning.setHours(9, 0, 0, 0);
+        minutes = Math.ceil((morning - now) / 60000);
+      } else if (delay.value === "custom") {
+        const target = new Date(time.value);
+        const delta = target - now;
+        // A spring-forward gap silently rolls a local time forward in Date.
+        if (!Number.isFinite(delta) || target.getHours() !== Number(time.value.slice(11, 13))
+            || delta < 5 * 60000 || delta > 20160 * 60000) {
+          time.setCustomValidity("Choose a valid local time between 5 minutes and 14 days from now.");
+          time.reportValidity();
+          return;
+        }
+        minutes = Math.ceil(delta / 60000);
+      }
+      dialog.close();
+      snoozeReminder(id, minutes);
+    };
+    dialog.showModal();
+  }
+
+export async function snoozeReminder(id, minutes = 60) {
     try {
       await api(`/reminders/${encodeURIComponent(id)}/snooze`, {
         method: "POST",
-        body: JSON.stringify({ minutes: 60 }),
+        body: JSON.stringify({ minutes }),
       });
-      setMsg("Reminder snoozed for an hour.");
+      setMsg("Reminder snoozed.");
       await loadOverview();
     } catch (e) {
       setMsg("Could not snooze reminder: " + e.message);
